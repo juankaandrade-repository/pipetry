@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  # API Gateway (Nginx como enrutador perimetral de la Fintech)
+  nginx-gateway:
+    image: nginx:alpine
+    container_name: nginx-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./dashboard:/usr/share/nginx/html:ro
+    depends_on:
+      - pay-service
+      - notif-service
+    restart: unless-stopped
+
+  # Startup 1: PayEngine (Servicio de Pagos simulado con API mock)
+  pay-service:
+    image: python:alpine
+    container_name: pay-service
+    working_dir: /app
+    command: python3 -m http.server 8080
+    volumes:
+      - ./pay_mock:/app
+    restart: unless-stopped
+
+  # Startup 2: NotifyCore (Servicio de Notificaciones simulado con API mock)
+  notif-service:
+    image: python:alpine
+    container_name: notif-service
+    working_dir: /app
+    command: python3 -m http.server 5000
+    volumes:
+      - ./notif_mock:/app
+    restart: unless-stopped
